@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X-HUB Key Portal — Anime Pixel Legend</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="logo">X</div>
+          <div>
+            <h1>X-HUB Key Portal</h1>
+            <p>Anime Pixel Legend • Server-Verified Access</p>
+          </div>
+        </div>
+        <span class="pill">Anti-Bypass ON</span>
+      </div>
+
+      <div class="section-label">1. Choose Key Duration</div>
+      <div class="grid-3" id="tierGrid">
+        <button class="choice active" data-tier="12h">
+          <div class="choice-title">12 Hours</div>
+          <div class="choice-sub">Quick session key</div>
+          <span class="choice-badge">1 Checkpoint</span>
+        </button>
+        <button class="choice" data-tier="24h">
+          <div class="choice-title">1 Day (24h)</div>
+          <div class="choice-sub">Full day AFK farm</div>
+          <span class="choice-badge">2 Checkpoints</span>
+        </button>
+        <button class="choice" data-tier="48h">
+          <div class="choice-title">2 Days (48h)</div>
+          <div class="choice-sub">Weekend AFK key</div>
+          <span class="choice-badge">3 Checkpoints</span>
+        </button>
+      </div>
+
+      <div class="section-label">2. Choose Verification Provider</div>
+      <div class="grid-3" id="providerGrid">
+        <button class="choice active" data-provider="workink">
+          <div class="choice-title">Work.ink</div>
+          <div class="choice-sub">Official token API</div>
+          <span class="choice-badge" id="badge-workink">Checking...</span>
+        </button>
+        <button class="choice" data-provider="lootlabs">
+          <div class="choice-title">LootLabs</div>
+          <div class="choice-sub">Server postback</div>
+          <span class="choice-badge" id="badge-lootlabs">Checking...</span>
+        </button>
+        <button class="choice" data-provider="linkvertise">
+          <div class="choice-title">Linkvertise</div>
+          <div class="choice-sub">Anti-bypass API</div>
+          <span class="choice-badge" id="badge-linkvertise">Checking...</span>
+        </button>
+      </div>
+
+      <button class="btn" id="startBtn">Continue to Checkpoint 1</button>
+      <div class="status-box" id="statusBox">
+        Pick a duration and provider, complete the checkpoint(s) without bypassers, and your timed <strong>XHUB-XXXX-XXXX-XXXX</strong> key will be generated automatically.
+      </div>
+    </div>
+    <div class="footer">X-HUB • 1 Key = 1 HWID • Keys expire automatically after chosen duration</div>
+  </div>
+
+  <script>
+    const API_BASE = "https://ifojcanulczmpfiubevv.supabase.co/functions/v1/xhub-key-portal";
+    let selectedTier = "12h";
+    let selectedProvider = "workink";
+    const enabledMap = { workink: false, lootlabs: false, linkvertise: false };
+
+    const statusBox = document.getElementById("statusBox");
+    const startBtn = document.getElementById("startBtn");
+
+    function setStatus(msg, cls = "") {
+      statusBox.className = "status-box" + (cls ? " " + cls : "");
+      statusBox.innerHTML = msg;
+    }
+
+    document.querySelectorAll("#tierGrid .choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tierGrid .choice").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedTier = btn.dataset.tier;
+      });
+    });
+
+    document.querySelectorAll("#providerGrid .choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("disabled")) return;
+        document.querySelectorAll("#providerGrid .choice").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedProvider = btn.dataset.provider;
+      });
+    });
+
+    async function loadProviders() {
+      try {
+        const res = await fetch(API_BASE + "/providers");
+        const data = await res.json();
+        if (!data.ok) throw new Error("Failed to load providers");
+        let firstEnabled = null;
+        for (const p of data.providers || []) {
+          enabledMap[p.provider] = !!p.enabled;
+          const badge = document.getElementById("badge-" + p.provider);
+          const card = document.querySelector(`[data-provider="${p.provider}"]`);
+          if (p.enabled) {
+            if (!firstEnabled) firstEnabled = p.provider;
+            badge.textContent = "Online";
+            badge.classList.remove("off");
+            card.classList.remove("disabled");
+          } else {
+            badge.textContent = "Setup Needed";
+            badge.classList.add("off");
+            card.classList.add("disabled");
+            card.classList.remove("active");
+          }
+        }
+        if (firstEnabled) {
+          selectedProvider = firstEnabled;
+          document.querySelectorAll("#providerGrid .choice").forEach((b) => {
+            b.classList.toggle("active", b.dataset.provider === firstEnabled);
+          });
+        } else {
+          setStatus("No ad providers are enabled yet. Admin: add your Work.ink / LootLabs / Linkvertise links in Supabase <code>xhub_provider_config</code>.", "warn");
+          startBtn.disabled = true;
+        }
+      } catch (err) {
+        setStatus("Could not reach X-HUB server. Please refresh.", "err");
+      }
+    }
+
+    startBtn.addEventListener("click", async () => {
+      if (!enabledMap[selectedProvider]) {
+        setStatus("That provider is currently disabled.", "warn");
+        return;
+      }
+      startBtn.disabled = true;
+      startBtn.textContent = "Creating secure session...";
+      setStatus("Generating server-signed checkpoint link...");
+
+      try {
+        const res = await fetch(API_BASE + "/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: selectedProvider,
+            tier: selectedTier,
+            portal_origin: window.location.origin,
+          }),
+        });
+        const data = await res.json();
+        if (!data.ok || !data.url) {
+          throw new Error(data.error || "Failed to start session");
+        }
+        localStorage.setItem("xhub_key_session", JSON.stringify({
+          session_token: data.session_token,
+          nonce: data.nonce,
+          provider: data.provider,
+          tier: data.tier,
+          checkpoint: data.checkpoint,
+          checkpoints_total: data.checkpoints_total,
+        }));
+        window.location.href = data.url;
+      } catch (err) {
+        setStatus(err.message || "Error starting session.", "err");
+        startBtn.disabled = false;
+        startBtn.textContent = "Continue to Checkpoint 1";
+      }
+    });
+
+    loadProviders();
+  </script>
+</body>
+</html>
