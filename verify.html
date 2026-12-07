@@ -3,40 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Verifying Checkpoint — X-HUB Key Portal</title>
+  <title>Verify Checkpoint — X-HUB</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="brand">
-        <div class="brand-left">
-          <div class="logo">X</div>
-          <div>
-            <h1>X-HUB Verification</h1>
-            <p id="subTitle">Validating checkpoint server-side...</p>
+  <main class="verify-shell">
+    <header class="topbar">
+      <a class="brand-mark" href="/">
+        <span class="emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="9.5" width="20" height="5" rx="2" transform="rotate(-45 12 12)" fill="#38bdf8" />
+            <rect x="2" y="9.5" width="20" height="5" rx="2" transform="rotate(45 12 12)" fill="#f8fafc" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title" style="display:block;">X-HUB</span>
+          <span class="brand-sub">Checkpoint verification</span>
+        </span>
+      </a>
+      <span class="shield-tag" id="stepPill"><span class="dot"></span>Checking</span>
+    </header>
+
+    <section class="pass-card" aria-live="polite">
+      <div class="pass-top">
+        <h1 class="pass-heading" id="headingText">Verifying checkpoint</h1>
+        <p class="pass-lead" id="subText">Confirming your completion with the provider server.</p>
+        <div class="pip-track" id="pipTrack"></div>
+        <div class="notice" id="statusBox">Please wait a moment while we validate your token...</div>
+
+        <div id="keyWrap" style="display:none;">
+          <div class="key-box">
+            <div class="key-code" id="keyCode">XHUB-XXXX-XXXX-XXXX</div>
+            <div class="key-meta" id="keyMeta">Valid for 12 hours on 1 device</div>
           </div>
         </div>
-        <span class="pill" id="stepPill">Verifying</span>
       </div>
 
-      <div class="stepper" id="stepper"></div>
-      <div class="status-box" id="statusBox">Checking your completion with the provider's anti-bypass server...</div>
+      <hr class="pass-divider" />
 
-      <div id="keyWrap" style="display:none;">
-        <div class="key-display">
-          <div class="key-code" id="keyCode">XHUB-XXXX-XXXX-XXXX</div>
-          <div class="key-meta" id="keyMeta">Valid for 12 hours</div>
-        </div>
-        <button class="btn green" id="copyBtn">Copy License Key</button>
+      <div class="pass-bottom">
+        <button class="primary-btn mint" id="copyBtn" style="display:none;" type="button">Copy license key</button>
+        <button class="primary-btn" id="nextBtn" style="display:none;" type="button">Continue to next checkpoint</button>
+        <button class="ghost-btn" id="retryBtn" style="display:none;" type="button">Retry verification</button>
+        <button class="ghost-btn" id="homeBtn" style="display:none;" type="button">Back to Key Portal</button>
       </div>
+    </section>
 
-      <button class="btn" id="nextBtn" style="display:none;">Continue to Next Checkpoint</button>
-      <button class="btn secondary" id="retryBtn" style="display:none;">Retry Verification</button>
-      <button class="btn secondary" id="homeBtn" style="display:none;">Back to Key Portal</button>
-    </div>
-    <div class="footer">X-HUB • Paste your key into the in-game X-HUB Key Gate</div>
-  </div>
+    <footer class="foot">
+      <span>getkey.xhub.aytk.space</span>
+      <span>Paste key into X-HUB in Roblox</span>
+    </footer>
+  </main>
 
   <script>
     const API_BASE = "https://ifojcanulczmpfiubevv.supabase.co/functions/v1/xhub-key-portal";
@@ -50,10 +70,11 @@
     const token = params.get("token") || "";
     const hash = params.get("hash") || "";
 
-    const statusBox = document.getElementById("statusBox");
-    const subTitle = document.getElementById("subTitle");
+    const headingText = document.getElementById("headingText");
+    const subText = document.getElementById("subText");
     const stepPill = document.getElementById("stepPill");
-    const stepper = document.getElementById("stepper");
+    const pipTrack = document.getElementById("pipTrack");
+    const statusBox = document.getElementById("statusBox");
     const keyWrap = document.getElementById("keyWrap");
     const keyCodeEl = document.getElementById("keyCode");
     const keyMetaEl = document.getElementById("keyMeta");
@@ -62,18 +83,19 @@
     const retryBtn = document.getElementById("retryBtn");
     const homeBtn = document.getElementById("homeBtn");
 
-    function renderSteps(done, total) {
-      stepper.innerHTML = "";
-      for (let i = 1; i <= total; i++) {
+    function renderPips(done, total) {
+      pipTrack.innerHTML = "";
+      const count = Math.max(1, total || 1);
+      for (let i = 1; i <= count; i++) {
         const d = document.createElement("div");
-        d.className = "step " + (i <= done ? "done" : i === done + 1 ? "now" : "");
-        stepper.appendChild(d);
+        d.className = "pip " + (i <= done ? "done" : i === done + 1 ? "active" : "");
+        pipTrack.appendChild(d);
       }
     }
 
     function setStatus(msg, cls = "") {
-      statusBox.className = "status-box" + (cls ? " " + cls : "");
-      statusBox.innerHTML = msg;
+      statusBox.className = "notice" + (cls ? " " + cls : "");
+      statusBox.textContent = msg;
     }
 
     homeBtn.addEventListener("click", () => { window.location.href = "/"; });
@@ -81,14 +103,17 @@
 
     async function runVerify() {
       if (!sessionToken) {
-        stepPill.textContent = "No Session";
-        setStatus("No active key session found. Start from the Key Portal first.", "err");
+        stepPill.innerHTML = '<span class="dot off"></span>No session';
+        headingText.textContent = "Session not found";
+        subText.textContent = "Start a new session from the Key Portal first.";
+        setStatus("No active checkpoint session was found in this browser.", "err");
         homeBtn.style.display = "block";
         return;
       }
 
       retryBtn.style.display = "none";
-      setStatus("Verifying checkpoint with server...");
+      nextBtn.style.display = "none";
+      setStatus("Validating checkpoint with server...");
 
       try {
         const res = await fetch(API_BASE + "/verify", {
@@ -105,35 +130,41 @@
         const data = await res.json();
 
         if (!data.ok) {
-          stepPill.textContent = "Blocked";
-          setStatus(data.error || "Verification failed.", "err");
+          stepPill.innerHTML = '<span class="dot off"></span>Blocked';
+          headingText.textContent = "Verification failed";
+          subText.textContent = "Complete the checkpoint normally to unlock your key.";
+          setStatus(data.error || "Could not verify checkpoint.", "err");
           retryBtn.style.display = "block";
           homeBtn.style.display = "block";
           return;
         }
 
         if (data.completed && data.key_code) {
+          const total = data.checkpoints_total || saved.checkpoints_total || 1;
           localStorage.removeItem("xhub_key_session");
-          renderSteps(1, 1);
-          stepPill.textContent = "Key Ready";
-          subTitle.textContent = "All checkpoints verified!";
-          setStatus("Verification passed! Copy your key below and paste it into X-HUB.", "ok");
+          renderPips(total, total);
+          stepPill.innerHTML = '<span class="dot"></span>Verified';
+          headingText.textContent = "Your key is ready";
+          subText.textContent = "Copy the key below and paste it into X-HUB.";
+          setStatus("All checkpoints passed. This key binds to your device on first use.", "ok");
           keyCodeEl.textContent = data.key_code;
-          keyMetaEl.textContent = `Valid for ${data.hours} hours • 1 HWID lock`;
+          keyMetaEl.textContent = `Valid for ${data.hours} hours on 1 HWID`;
           keyWrap.style.display = "block";
+          copyBtn.style.display = "block";
+          homeBtn.style.display = "block";
           copyBtn.onclick = async () => {
             await navigator.clipboard.writeText(data.key_code);
-            copyBtn.textContent = "Copied!";
-            setTimeout(() => { copyBtn.textContent = "Copy License Key"; }, 2000);
+            copyBtn.textContent = "Copied to clipboard";
+            setTimeout(() => { copyBtn.textContent = "Copy license key"; }, 2000);
           };
           return;
         }
 
-        // More checkpoints remain
-        renderSteps(data.checkpoints_done || 1, data.checkpoints_total || 2);
-        stepPill.textContent = `Step ${data.checkpoint} / ${data.checkpoints_total}`;
-        subTitle.textContent = `Checkpoint ${data.checkpoints_done} passed!`;
-        setStatus(`Checkpoint ${data.checkpoints_done} verified! Click below to continue to Checkpoint ${data.checkpoint} of ${data.checkpoints_total}.`, "ok");
+        renderPips(data.checkpoints_done || 1, data.checkpoints_total || 2);
+        stepPill.innerHTML = `<span class="dot"></span>Step ${data.checkpoint} of ${data.checkpoints_total}`;
+        headingText.textContent = `Checkpoint ${data.checkpoints_done} passed`;
+        subText.textContent = `Continue to checkpoint ${data.checkpoint} of ${data.checkpoints_total} to finish.`;
+        setStatus("Checkpoint verified. Click below to open the next step.", "ok");
 
         localStorage.setItem("xhub_key_session", JSON.stringify({
           ...saved,
@@ -143,17 +174,18 @@
           checkpoints_total: data.checkpoints_total,
         }));
 
-        nextBtn.textContent = `Continue to Checkpoint ${data.checkpoint} / ${data.checkpoints_total}`;
+        nextBtn.textContent = `Start Checkpoint ${data.checkpoint} of ${data.checkpoints_total}`;
         nextBtn.style.display = "block";
         nextBtn.onclick = () => { window.location.href = data.next_url; };
-      } catch (err) {
-        stepPill.textContent = "Error";
-        setStatus("Network error while verifying. Click Retry.", "err");
+      } catch {
+        stepPill.innerHTML = '<span class="dot off"></span>Offline';
+        headingText.textContent = "Connection error";
+        setStatus("Could not reach the verification server. Click Retry.", "err");
         retryBtn.style.display = "block";
       }
     }
 
-    renderSteps(0, saved.checkpoints_total || 1);
+    renderPips(0, saved.checkpoints_total || 1);
     runVerify();
   </script>
 </body>

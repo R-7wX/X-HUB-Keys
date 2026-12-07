@@ -4,96 +4,229 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>X-HUB Key Portal — Anime Pixel Legend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="panel">
-      <div class="brand">
-        <div class="brand-left">
-          <div class="logo">X</div>
-          <div>
-            <h1>X-HUB Key Portal</h1>
-            <p>Anime Pixel Legend • Server-Verified Access</p>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand-mark" href="/">
+        <span class="emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="9.5" width="20" height="5" rx="2" transform="rotate(-45 12 12)" fill="#38bdf8" />
+            <rect x="2" y="9.5" width="20" height="5" rx="2" transform="rotate(45 12 12)" fill="#f8fafc" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title" style="display:block;">X-HUB</span>
+          <span class="brand-sub">Anime Pixel Legend</span>
+        </span>
+      </a>
+      <span class="shield-tag"><span class="dot"></span>Server verified</span>
+    </header>
+
+    <section class="console">
+      <!-- Left: Live Access Pass Ticket -->
+      <aside class="pass-card" aria-live="polite">
+        <div class="pass-top">
+          <h1 class="pass-heading">Get your access key</h1>
+          <p class="pass-lead">Choose a verification provider and key duration to generate a timed HWID-locked key.</p>
+
+          <div class="pass-preview">
+            <div class="pass-row">
+              <span class="pass-k">Duration</span>
+              <span class="pass-v" id="summaryDuration">12 Hours</span>
+            </div>
+            <div class="pass-row">
+              <span class="pass-k">Provider</span>
+              <span class="pass-v" id="summaryProvider">Work.ink</span>
+            </div>
+            <div class="pass-row">
+              <span class="pass-k">Checkpoints</span>
+              <span class="pass-v" id="summarySteps">1 step</span>
+            </div>
+            <div class="pip-track" id="summaryPips"></div>
           </div>
         </div>
-        <span class="pill">Anti-Bypass ON</span>
-      </div>
 
-      <div class="section-label">1. Choose Key Duration</div>
-      <div class="grid-3" id="tierGrid">
-        <button class="choice active" data-tier="12h">
-          <div class="choice-title">12 Hours</div>
-          <div class="choice-sub">Quick session key</div>
-          <span class="choice-badge">1 Checkpoint</span>
-        </button>
-        <button class="choice" data-tier="24h">
-          <div class="choice-title">1 Day (24h)</div>
-          <div class="choice-sub">Full day AFK farm</div>
-          <span class="choice-badge">2 Checkpoints</span>
-        </button>
-        <button class="choice" data-tier="48h">
-          <div class="choice-title">2 Days (48h)</div>
-          <div class="choice-sub">Weekend AFK key</div>
-          <span class="choice-badge">3 Checkpoints</span>
-        </button>
-      </div>
+        <hr class="pass-divider" />
 
-      <div class="section-label">2. Choose Verification Provider</div>
-      <div class="grid-3" id="providerGrid">
-        <button class="choice active" data-provider="workink">
-          <div class="choice-title">Work.ink</div>
-          <div class="choice-sub">Official token API</div>
-          <span class="choice-badge" id="badge-workink">Checking...</span>
-        </button>
-        <button class="choice" data-provider="lootlabs">
-          <div class="choice-title">LootLabs</div>
-          <div class="choice-sub">Server postback</div>
-          <span class="choice-badge" id="badge-lootlabs">Checking...</span>
-        </button>
-        <button class="choice" data-provider="linkvertise">
-          <div class="choice-title">Linkvertise</div>
-          <div class="choice-sub">Anti-bypass API</div>
-          <span class="choice-badge" id="badge-linkvertise">Checking...</span>
-        </button>
-      </div>
+        <div class="pass-bottom">
+          <button class="primary-btn" id="startBtn">Start Checkpoint 1</button>
+          <div class="notice" id="statusBox">Keys bind to 1 device (HWID) and start counting down once minted.</div>
+        </div>
+      </aside>
 
-      <button class="btn" id="startBtn">Continue to Checkpoint 1</button>
-      <div class="status-box" id="statusBox">
-        Pick a duration and provider, complete the checkpoint(s) without bypassers, and your timed <strong>XHUB-XXXX-XXXX-XXXX</strong> key will be generated automatically.
+      <!-- Right: Provider & Duration Controls -->
+      <div class="controls-panel">
+        <div>
+          <div class="group-head">
+            <h2 class="group-title">Verification provider</h2>
+            <span class="group-hint">Work.ink needs fewer steps</span>
+          </div>
+          <div class="option-grid" id="providerGrid">
+            <button class="opt selected" data-provider="workink" type="button">
+              <span class="opt-top">
+                <span class="opt-name">Work.ink</span>
+                <span class="dot off" id="dot-workink"></span>
+              </span>
+              <span class="opt-meta">1 step for 12h key</span>
+              <span class="opt-tag" id="badge-workink">Checking...</span>
+            </button>
+
+            <button class="opt" data-provider="lootlabs" type="button">
+              <span class="opt-top">
+                <span class="opt-name">LootLabs</span>
+                <span class="dot off" id="dot-lootlabs"></span>
+              </span>
+              <span class="opt-meta">2 steps for 12h key</span>
+              <span class="opt-tag" id="badge-lootlabs">Checking...</span>
+            </button>
+
+            <button class="opt" data-provider="linkvertise" type="button">
+              <span class="opt-top">
+                <span class="opt-name">Linkvertise</span>
+                <span class="dot off" id="dot-linkvertise"></span>
+              </span>
+              <span class="opt-meta">2 steps for 12h key</span>
+              <span class="opt-tag" id="badge-linkvertise">Checking...</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="group-head">
+            <h2 class="group-title">Key duration</h2>
+            <span class="group-hint" id="tierHint">Steps adjust by provider</span>
+          </div>
+          <div class="option-grid" id="tierGrid">
+            <button class="opt selected" data-tier="12h" type="button">
+              <span class="opt-name">12 Hours</span>
+              <span class="opt-meta">Quick session access</span>
+              <span class="opt-tag" id="steps-12h">1 checkpoint</span>
+            </button>
+
+            <button class="opt" data-tier="24h" type="button">
+              <span class="opt-name">1 Day</span>
+              <span class="opt-meta">24 hours full AFK</span>
+              <span class="opt-tag" id="steps-24h">2 checkpoints</span>
+            </button>
+
+            <button class="opt" data-tier="48h" type="button">
+              <span class="opt-name">2 Days</span>
+              <span class="opt-meta">48 hours extended</span>
+              <span class="opt-tag" id="steps-48h">3 checkpoints</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <strong>1. Complete checkpoints</strong>
+            Finish the provider steps normally without bypass tools.
+          </div>
+          <div class="step-item">
+            <strong>2. Server verification</strong>
+            Your completion is checked directly with the provider API.
+          </div>
+          <div class="step-item">
+            <strong>3. Unlock in Roblox</strong>
+            Copy your key and paste it into the X-HUB Key Gate.
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="footer">X-HUB • 1 Key = 1 HWID • Keys expire automatically after chosen duration</div>
-  </div>
+    </section>
+
+    <footer class="foot">
+      <span>getkey.xhub.aytk.space</span>
+      <span>1 Key per HWID</span>
+    </footer>
+  </main>
 
   <script>
     const API_BASE = "https://ifojcanulczmpfiubevv.supabase.co/functions/v1/xhub-key-portal";
-    let selectedTier = "12h";
+
+    const PROVIDER_LABELS = {
+      workink: "Work.ink",
+      lootlabs: "LootLabs",
+      linkvertise: "Linkvertise",
+    };
+
+    const TIER_LABELS = {
+      "12h": "12 Hours",
+      "24h": "1 Day (24h)",
+      "48h": "2 Days (48h)",
+    };
+
+    const CHECKPOINTS = {
+      "12h": { workink: 1, lootlabs: 2, linkvertise: 2 },
+      "24h": { workink: 2, lootlabs: 3, linkvertise: 3 },
+      "48h": { workink: 3, lootlabs: 4, linkvertise: 4 },
+    };
+
     let selectedProvider = "workink";
+    let selectedTier = "12h";
     const enabledMap = { workink: false, lootlabs: false, linkvertise: false };
 
     const statusBox = document.getElementById("statusBox");
     const startBtn = document.getElementById("startBtn");
+    const summaryDuration = document.getElementById("summaryDuration");
+    const summaryProvider = document.getElementById("summaryProvider");
+    const summarySteps = document.getElementById("summarySteps");
+    const summaryPips = document.getElementById("summaryPips");
 
     function setStatus(msg, cls = "") {
-      statusBox.className = "status-box" + (cls ? " " + cls : "");
-      statusBox.innerHTML = msg;
+      statusBox.className = "notice" + (cls ? " " + cls : "");
+      statusBox.textContent = msg;
     }
 
-    document.querySelectorAll("#tierGrid .choice").forEach((btn) => {
+    function updateSummary() {
+      const n = (CHECKPOINTS[selectedTier] && CHECKPOINTS[selectedTier][selectedProvider]) || 1;
+      summaryDuration.textContent = TIER_LABELS[selectedTier] || selectedTier;
+      summaryProvider.textContent = PROVIDER_LABELS[selectedProvider] || selectedProvider;
+      summarySteps.textContent = n === 1 ? "1 checkpoint" : `${n} checkpoints`;
+
+      // Update tier badges dynamically for selected provider
+      for (const tid of ["12h", "24h", "48h"]) {
+        const cnt = CHECKPOINTS[tid][selectedProvider] || 1;
+        const el = document.getElementById("steps-" + tid);
+        if (el) el.textContent = cnt === 1 ? "1 checkpoint" : `${cnt} checkpoints`;
+      }
+
+      summaryPips.innerHTML = "";
+      for (let i = 0; i < n; i++) {
+        const pip = document.createElement("div");
+        pip.className = "pip" + (i === 0 ? " active" : "");
+        summaryPips.appendChild(pip);
+      }
+
+      if (enabledMap[selectedProvider]) {
+        startBtn.disabled = false;
+        startBtn.textContent = n === 1 ? "Start Checkpoint" : `Start Checkpoint 1 of ${n}`;
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = "Provider offline";
+      }
+    }
+
+    document.querySelectorAll("#tierGrid .opt").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#tierGrid .choice").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll("#tierGrid .opt").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
         selectedTier = btn.dataset.tier;
+        updateSummary();
       });
     });
 
-    document.querySelectorAll("#providerGrid .choice").forEach((btn) => {
+    document.querySelectorAll("#providerGrid .opt").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.classList.contains("disabled")) return;
-        document.querySelectorAll("#providerGrid .choice").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
+        document.querySelectorAll("#providerGrid .opt").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
         selectedProvider = btn.dataset.provider;
+        updateSummary();
       });
     });
 
@@ -102,45 +235,52 @@
         const res = await fetch(API_BASE + "/providers");
         const data = await res.json();
         if (!data.ok) throw new Error("Failed to load providers");
-        let firstEnabled = null;
+
+        if (Array.isArray(data.tiers)) {
+          for (const t of data.tiers) {
+            if (t.id && t.checkpoints) CHECKPOINTS[t.id] = t.checkpoints;
+          }
+        }
+
+        let firstOnline = null;
         for (const p of data.providers || []) {
           enabledMap[p.provider] = !!p.enabled;
           const badge = document.getElementById("badge-" + p.provider);
+          const dot = document.getElementById("dot-" + p.provider);
           const card = document.querySelector(`[data-provider="${p.provider}"]`);
           if (p.enabled) {
-            if (!firstEnabled) firstEnabled = p.provider;
+            if (!firstOnline) firstOnline = p.provider;
             badge.textContent = "Online";
-            badge.classList.remove("off");
+            dot.classList.remove("off");
             card.classList.remove("disabled");
           } else {
-            badge.textContent = "Setup Needed";
-            badge.classList.add("off");
+            badge.textContent = "Offline";
+            dot.classList.add("off");
             card.classList.add("disabled");
-            card.classList.remove("active");
+            card.classList.remove("selected");
           }
         }
-        if (firstEnabled) {
-          selectedProvider = firstEnabled;
-          document.querySelectorAll("#providerGrid .choice").forEach((b) => {
-            b.classList.toggle("active", b.dataset.provider === firstEnabled);
+
+        if (firstOnline) {
+          selectedProvider = firstOnline;
+          document.querySelectorAll("#providerGrid .opt").forEach((b) => {
+            b.classList.toggle("selected", b.dataset.provider === firstOnline);
           });
         } else {
-          setStatus("No ad providers are enabled yet. Admin: add your Work.ink / LootLabs / Linkvertise links in Supabase <code>xhub_provider_config</code>.", "warn");
-          startBtn.disabled = true;
+          setStatus("No verification providers are enabled yet. Check back shortly.", "warn");
         }
-      } catch (err) {
-        setStatus("Could not reach X-HUB server. Please refresh.", "err");
+        updateSummary();
+      } catch {
+        setStatus("Could not reach the key server. Refresh the page to try again.", "err");
+        startBtn.disabled = true;
       }
     }
 
     startBtn.addEventListener("click", async () => {
-      if (!enabledMap[selectedProvider]) {
-        setStatus("That provider is currently disabled.", "warn");
-        return;
-      }
+      if (!enabledMap[selectedProvider]) return;
       startBtn.disabled = true;
-      startBtn.textContent = "Creating secure session...";
-      setStatus("Generating server-signed checkpoint link...");
+      startBtn.textContent = "Creating session...";
+      setStatus("Preparing your checkpoint link...");
 
       try {
         const res = await fetch(API_BASE + "/start", {
@@ -154,7 +294,7 @@
         });
         const data = await res.json();
         if (!data.ok || !data.url) {
-          throw new Error(data.error || "Failed to start session");
+          throw new Error(data.error || "Could not start session.");
         }
         localStorage.setItem("xhub_key_session", JSON.stringify({
           session_token: data.session_token,
@@ -166,12 +306,12 @@
         }));
         window.location.href = data.url;
       } catch (err) {
-        setStatus(err.message || "Error starting session.", "err");
-        startBtn.disabled = false;
-        startBtn.textContent = "Continue to Checkpoint 1";
+        setStatus(err.message || "Could not start session.", "err");
+        updateSummary();
       }
     });
 
+    updateSummary();
     loadProviders();
   </script>
 </body>
