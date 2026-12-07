@@ -2,16 +2,19 @@
 
 Server-verified key portal for **X-HUB** (**Anime Pixel Legend**) supporting **12h**, **24h (1 Day)**, and **48h (2 Days)** timed keys via **Work.ink**, **LootLabs**, and **Linkvertise**.
 
-## Deploy to Vercel
-1. Go to https://vercel.com/new and import `R-7wX/X-HUB-Keys`.
-2. Click **Deploy** (zero build step needed — pure static HTML/CSS/JS).
-3. Copy your live Vercel URL (e.g. `https://x-hub-keys.vercel.app`).
+## Deploy to Vercel + Custom Domain (`getxhub.key.aytk.space`)
+1. Go to https://vercel.com/new and import `R-7wX/X-HUB-Keys` → click **Deploy**.
+2. In your Vercel project → **Settings → Domains** → add **`getxhub.key.aytk.space`**.
+3. In your `aytk.space` DNS provider, add this **CNAME** record:
+   - **Type:** `CNAME`
+   - **Name / Host:** `getxhub.key`
+   - **Target / Value:** `cname.vercel-dns.com`
 
 ## Configure Providers (Supabase `public.xhub_provider_config`)
 
 ### 1. Work.ink (Official Token Verification API)
 1. Create 1–3 links on Work.ink with Destination URL:
-   `https://<YOUR-VERCEL-DOMAIN>/verify.html`
+   `https://getxhub.key.aytk.space/verify.html`
 2. Enable in Supabase SQL Editor:
 ```sql
 UPDATE public.xhub_provider_config
